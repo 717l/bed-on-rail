@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "railbed",
+  "version": "${version}",
+  "name": "Rail Bed",
+  "description": "Lets occupied beds become movable rail-riding bed carts.",
+  "authors": [
+    "Codex"
+  ],
+  "contact": {
+    "sources": "https://example.invalid/railbed"
+  },
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "dev.naina.railbed.RailBedMod"
+    ],
+    "client": [
+      "dev.naina.railbed.client.RailBedClient"
+    ]
+  },
+  "mixins": [
+    "railbed.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.15.7",
+    "minecraft": "~1.20.4",
+    "java": ">=17",
+    "fabric-api": "*"
+  }
+}
+
