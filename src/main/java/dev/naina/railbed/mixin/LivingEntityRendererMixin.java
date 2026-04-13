@@ -49,7 +49,7 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, M extend
             return;
         }
 
-        RailBedPose pose = railBedEntity.getRailBedPose(tickDelta);
+        RailBedPose pose = railBedEntity.getRenderRailBedPose(tickDelta);
         matrices.multiply(getPoseRotation(pose));
         applyRailBedLocalTranslation(matrices, railBedEntity.getPassengerVisualLocalOffset());
         RailBedDebug.applyPassengerPositionCalibration(matrices);

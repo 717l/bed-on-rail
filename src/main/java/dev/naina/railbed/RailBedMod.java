@@ -38,7 +38,8 @@ public class RailBedMod implements ModInitializer {
         FabricEntityTypeBuilder.<RailBedEntity>create(SpawnGroup.MISC, RailBedEntity::new)
             .dimensions(EntityDimensions.fixed(1.95F, 0.85F))
             .trackRangeBlocks(12)
-            .trackedUpdateRate(10)
+            .trackedUpdateRate(2)
+            .forceTrackedVelocityUpdates(true)
             .build()
     );
 

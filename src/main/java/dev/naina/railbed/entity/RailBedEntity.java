@@ -51,6 +51,8 @@ public class RailBedEntity extends MinecartEntity {
     private static final double CARRY_HEIGHT = 1.02D;
     private static final double DROP_PUSH = 0.18D;
     private boolean usingRailDimensions;
+    private RailBedPose previousClientRenderPose;
+    private RailBedPose currentClientRenderPose;
 
     public RailBedEntity(EntityType<? extends RailBedEntity> entityType, World world) {
         super(entityType, world);
@@ -83,6 +85,7 @@ public class RailBedEntity extends MinecartEntity {
         this.updateCollisionDimensions();
 
         if (this.getWorld().isClient) {
+            this.updateClientRenderPose();
             return;
         }
 
@@ -497,6 +500,18 @@ public class RailBedEntity extends MinecartEntity {
         return this.getRailBedPose(renderPos.x, renderPos.y, renderPos.z);
     }
 
+    public RailBedPose getRenderRailBedPose(float tickDelta) {
+        if (!this.getWorld().isClient) {
+            return this.getRailBedPose(tickDelta);
+        }
+
+        if (this.currentClientRenderPose == null || this.previousClientRenderPose == null) {
+            return this.getRailBedPose(tickDelta);
+        }
+
+        return RailBedPose.interpolate(this.previousClientRenderPose, this.currentClientRenderPose, tickDelta);
+    }
+
     public Vec3d getHorizontalRailTangent(double x, double y, double z) {
         Vec3d forward = this.getRailBedPose(x, y, z).forward();
         Vec3d horizontalTangent = new Vec3d(forward.x, 0.0D, forward.z);
@@ -529,8 +544,7 @@ public class RailBedEntity extends MinecartEntity {
     }
 
     public Vec3d getPassengerRenderPos(float tickDelta) {
-        Vec3d renderPos = this.getLerpedRenderPos(tickDelta);
-        return this.getPassengerRenderPos(renderPos.x, renderPos.y, renderPos.z);
+        return this.getPassengerRenderPos(this.getRenderRailBedPose(tickDelta));
     }
 
     public float getPassengerVisualYaw(RailBedPose pose) {
@@ -538,7 +552,7 @@ public class RailBedEntity extends MinecartEntity {
     }
 
     public float getPassengerVisualYaw(float tickDelta) {
-        return this.getPassengerVisualYaw(this.getRailBedPose(tickDelta));
+        return this.getPassengerVisualYaw(this.getRenderRailBedPose(tickDelta));
     }
 
     public float getVisualYaw(Vec3d railTangent) {
@@ -555,6 +569,28 @@ public class RailBedEntity extends MinecartEntity {
             MathHelper.lerp(tickDelta, this.lastRenderY, this.getY()),
             MathHelper.lerp(tickDelta, this.lastRenderZ, this.getZ())
         );
+    }
+
+    private void updateClientRenderPose() {
+        RailBedPose rawPose = this.getRailBedPose(this.getX(), this.getY(), this.getZ());
+        if (this.currentClientRenderPose == null || this.shouldSnapClientRenderPose(rawPose)) {
+            this.previousClientRenderPose = rawPose;
+            this.currentClientRenderPose = rawPose;
+            return;
+        }
+
+        this.previousClientRenderPose = this.currentClientRenderPose;
+        this.currentClientRenderPose = rawPose;
+    }
+
+    private boolean shouldSnapClientRenderPose(RailBedPose rawPose) {
+        if (this.currentClientRenderPose == null) {
+            return true;
+        }
+
+        return rawPose.anchor().squaredDistanceTo(this.currentClientRenderPose.anchor()) > 4.0D
+            || rawPose.validRailPose() != this.currentClientRenderPose.validRailPose()
+            || rawPose.forward().dotProduct(this.currentClientRenderPose.forward()) < 0.0D;
     }
 
     private void updateRailFacingFromTrack() {

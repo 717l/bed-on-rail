@@ -40,7 +40,7 @@ public class RailBedEntityRenderer extends EntityRenderer<RailBedEntity> {
             return;
         }
 
-        RailBedPose pose = entity.getRailBedPose(tickDelta);
+        RailBedPose pose = entity.getRenderRailBedPose(tickDelta);
         SpriteIdentifier sprite = TexturedRenderLayers.BED_TEXTURES[bedBlock.getColor().getId()];
 
         double renderX = MathHelper.lerp(tickDelta, entity.lastRenderX, entity.getX());

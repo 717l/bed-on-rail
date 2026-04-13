@@ -27,7 +27,7 @@ import java.util.Locale;
 
 public final class RailBedDebug {
     private static final Logger LOGGER = LoggerFactory.getLogger("RailBedDebug");
-    private static final String DEBUG_BUILD_ID = "2026-03-25-r17";
+    private static final String DEBUG_BUILD_ID = "2026-04-13-r23";
     private static final float ROTATION_STEP_DEGREES = 5.0F;
     private static final float POSITION_STEP_UNITS = 0.05F;
     private static final KeyBinding TOGGLE_DEBUG = KeyBindingHelper.registerKeyBinding(new KeyBinding(
@@ -314,7 +314,7 @@ public final class RailBedDebug {
             return;
         }
 
-        RailBedPose pose = focusedEntity.getRailBedPose(tickDelta);
+        RailBedPose pose = focusedEntity.getRenderRailBedPose(tickDelta);
         Vec3d passengerPos = focusedEntity.getPassengerRenderPos(pose);
         Vec3d passengerAnchorLocal = focusedEntity.getPassengerLocalOffset();
         Vec3d passengerVisualLocal = focusedEntity.getPassengerVisualLocalOffset();
@@ -344,7 +344,7 @@ public final class RailBedDebug {
     }
 
     private static String buildSnapshot(RailBedEntity entity, float tickDelta) {
-        RailBedPose pose = entity.getRailBedPose(tickDelta);
+        RailBedPose pose = entity.getRenderRailBedPose(tickDelta);
         Vec3d passengerAnchorLocal = entity.getPassengerLocalOffset();
         Vec3d passengerVisualLocal = entity.getPassengerVisualLocalOffset();
         Vec3d passengerWorld = entity.getPassengerRenderPos(pose);
